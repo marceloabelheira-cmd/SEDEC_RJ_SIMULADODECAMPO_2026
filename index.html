@@ -282,7 +282,8 @@ footer{text-align:center;font-size:12px;color:var(--mut);padding:20px;border-top
 .mx thead th.ci:hover{background:var(--navy2)}
 .mx thead th.ci.sel{background:var(--orange)}
 .mx td.selc{background:#FFF4EC}
-nav#nav button.cfap{margin-left:auto;font-weight:400;font-size:11px;letter-spacing:.04em;opacity:.7}
+nav#nav button.busca{margin-left:auto;color:#fff;background:rgba(255,255,255,.1);border-radius:6px;margin-top:5px;margin-bottom:5px;padding:6px 12px;border-bottom:0}nav#nav button.busca:hover{background:var(--orange)}
+nav#nav button.cfap{font-weight:400;font-size:11px;letter-spacing:.04em;opacity:.7}
 nav#nav button.cfap:hover{opacity:1}
 footer a.cfap{color:var(--mut);font-size:11px;letter-spacing:.04em;cursor:pointer;text-decoration:underline}
 #cfapOv{position:fixed;inset:0;z-index:5000;background:#fff;display:none;flex-direction:column}
@@ -342,6 +343,14 @@ footer a.cfap{color:var(--mut);font-size:11px;letter-spacing:.04em;cursor:pointe
 .vd-bar button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:6px;padding:7px 12px;font:600 13.5px inherit;cursor:pointer}.vd-bar button.on,.vd-bar button:hover{background:var(--orange)}
 #vdFrame{width:100%;aspect-ratio:16/9;background:#000}#vdFrame iframe{width:100%;height:100%;border:0;display:block}.vd-soon{color:#C9D6E5;display:flex;align-items:center;justify-content:center;height:100%;font-size:15px}.vd-cap a{color:#FFB37A}.vd-cap{color:#C9D6E5;font-size:13px;margin:0;padding:10px 14px}
 .capflux{background:#0B2545;color:#fff;border-radius:8px;padding:9px 12px;font-weight:700;font-size:13px;letter-spacing:.03em;text-align:center}
+#buscaOv{position:fixed;inset:0;background:rgba(5,15,30,.7);z-index:3200;display:none;align-items:flex-start;justify-content:center;padding:70px 14px 14px}#buscaOv.on{display:flex}
+.b-box{background:#fff;border-radius:12px;width:min(760px,100%);max-height:calc(100vh - 100px);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.4);overflow:hidden}
+.b-top{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}.b-top input{flex:1;border:0;font:500 17px inherit;outline:none;color:var(--txt)}
+.b-top button{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 9px;cursor:pointer;color:var(--txt)}#bCnt{font-size:12px;color:var(--mut);white-space:nowrap}
+#bList{overflow:auto;padding:6px}.b-it{padding:9px 12px;border-radius:8px;cursor:pointer;border-left:3px solid transparent}.b-it:hover,.b-it.sel{background:#F1F5FA;border-left-color:var(--orange)}
+.b-it small{display:block;font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--orange)}.b-it b{display:block;font-size:14px;color:var(--navy)}.b-it span{display:block;font-size:13px;color:#3A4A5E;line-height:1.45}
+.b-it mark{background:#FFE2CC;color:inherit;padding:0 1px;border-radius:2px}.b-vazio{padding:18px;color:var(--mut);font-size:14px}.b-dica{padding:7px 14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--mut)}
+.b-flash{outline:3px solid rgba(255,110,31,.7)!important;outline-offset:3px;border-radius:6px;transition:outline .3s}
 .reserva{display:inline-block;margin-top:6px;color:var(--lblue);font-size:12px}
 </style>
 </head>
@@ -534,6 +543,8 @@ footer a.cfap{color:var(--mut);font-size:11px;letter-spacing:.04em;cursor:pointe
 </main>
 <footer>Secretaria de Estado de Defesa Civil do Rio de Janeiro · SEDEC-RJ · Simulado Geral · Itaipava, Petrópolis · 08/12/2026<br>Conteúdo baseado no Roteiro do Simulado Geral (29/11/2026) e no mapa KML do Parque de Itaipava. Documento de planejamento, sujeito a ajustes na Ordem de Operações.<br><a class="cfap" onclick="abrirCFAP()">VERSÃO NO CFAP (local original)</a></footer>
 <div id="instOv" onclick="if(event.target===this)fechaInst()"><div class="bx"><div id="instOvH"></div><div id="instOvB"></div></div></div>
+<div id="buscaOv" onclick="if(event.target===this)fechaBusca()"><div class="b-box"><div class="b-top"><span style="font-size:18px">🔍</span><input id="bIn" type="search" placeholder="Buscar no painel: instituição, item, horário, estrutura, personagem…" autocomplete="off" aria-label="Buscar no painel"><span id="bCnt"></span><button onclick="fechaBusca()" aria-label="Fechar">Esc</button></div>
+ <div id="bList"></div><div class="b-dica">↑ ↓ para navegar · Enter para abrir · atalho: Ctrl+K ou /</div></div></div>
 <div id="vidOv" onclick="if(event.target===this)fechaVideo()"><div class="vd-box"><div class="vd-bar"><div id="vdTabs"></div><button onclick="fechaVideo()" aria-label="Fechar">✕</button></div>
  <div id="vdFrame"></div><p class="vd-cap" id="vdCap"></p></div></div>
 <div id="croqOv"><div class="cq-bar"><b>Croqui de implantação · FE-SEDEC / NI²AD · 24/11/2026</b><span class="cq-z" id="cqZ">100%</span>
@@ -1062,8 +1073,9 @@ const LK = s => String(s).replace(/\b(Ite(?:m|ns)|ite(?:m|ns)|[Ee]tapas?)\s+(\d+
 function goEl(tela, sel){ goto(tela); setTimeout(() => { const el = $(sel); if (!el) return; el.scrollIntoView({behavior:'smooth', block:'center'}); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 2600); }, 140); }
 const NOME2INST = {'SEDEC-RJ':'DIR','FE-SEDEC':'FE','CBMERJ':'CBM','CBMERJ · Logística do SCCO':'CBM','Defesa Civil municipal':'COMPDEC','EB':'EB','FAB':'FAB','GSE':'GSE','GridLab':'GRID','Voluntários':'VOL','ADRA':'VOL'};
 const instTag = (nome, cor) => NOME2INST[nome] ? `<span class="tag" style="background:${cor};cursor:pointer" title="Ver a instituição" onclick="event.stopPropagation();verInst('${NOME2INST[nome]}')">${nome}</span>` : `<span class="tag" style="background:${cor}">${nome}</span>`;
+$('#nav').insertAdjacentHTML('beforeend','<button class="busca" title="Buscar em todo o painel (Ctrl+K)">🔍 Buscar</button>');
 $('#nav').insertAdjacentHTML('beforeend','<button class="cfap" title="Abrir o planejamento original, no CFAP/CBMERJ">VERSÃO NO CFAP (local original)</button>');
-$('#nav').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.classList.contains('cfap')) abrirCFAP(); else show(+b.dataset.i); };
+$('#nav').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.classList.contains('cfap')) abrirCFAP(); else if (b.classList.contains('busca')) abrirBusca(); else show(+b.dataset.i); };
 $('#bPrev').onclick = () => show(cur-1); $('#bNext').onclick = () => show(cur+1);
 window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (TELAS.some(t => t[0] === id)) goto(id); });
 // Só links para telas do site trocam de tela (o botão de fechar dos balões do mapa também é um link "#close").
@@ -1313,6 +1325,49 @@ let cfapURL = null;
 function abrirCFAP(){ if (!cfapURL) cfapURL = URL.createObjectURL(new Blob([CFAP_HTML], {type:'text/html;charset=utf-8'}));
   $('#cfapFrame').src = cfapURL; $('#cfapOv').classList.add('on'); document.body.style.overflow = 'hidden'; }
 function fecharCFAP(){ $('#cfapOv').classList.remove('on'); $('#cfapFrame').src = 'about:blank'; document.body.style.overflow = ''; }
+
+// ================= BUSCA =================
+const semAc = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+let bIdx = null, bSel = 0, bRes = [];
+function indexaBusca(){
+  const its = [];
+  TELAS.forEach(([id, nome]) => { const sec = document.getElementById(id); if (!sec) return;
+    sec.querySelectorAll('h2,h3,h4,p,li,tr,.kpi,.agr,.obj,.note,.zc,.it,.msg,.st-h,.st .more > div,.st .more > p,.pend,.flx,.reu').forEach(el => {
+      if (el.closest('#map') || el.closest('.leaflet-container')) return;
+      if (el.matches('p,li,.note') && el.closest('tr,.agr,.obj,.kpi')) return;
+      const t = (el.innerText || el.textContent || '').replace(/\s+/g,' ').trim(); if (t.length < 3) return;
+      its.push({tela:id, nome, el, t, n:semAc(t)}); }); });
+  ST.forEach(s => { const t = [s.t, s.q, s.narr||'', ...s.d, ...s.f.map(f => f[1]+': '+f[2])].join(' ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
+    its.push({tela:'roteiro', nome:'Roteiro · item ' + s.n, st:s.n, t, n:semAc(t), tit:`${s.n}. ${s.t}`}); });
+  PONTOS.forEach(p => { const t = `${p.k} · ${p.n} · ${p.i} · ${p.m}`; its.push({tela:'mapa', nome:'Mapa · estrutura ' + p.k, pt:p.k, t, n:semAc(t), tit:`${p.k} · ${p.n}`}); });
+  INST.forEach(i => { const t = `${i.n} · ${i.p} · ${i.li.join(' · ')} · ${(typeof QUE!=='undefined' && QUE[i.id])||''}`; its.push({tela:'instituicoes', nome:'Instituições', inst:i.id, t, n:semAc(t), tit:i.n}); });
+  const vis = new Set(); bIdx = its.filter(x => { const k = x.tela + '|' + x.t.slice(0,160); if (vis.has(k)) return false; vis.add(k); return true; });
+}
+function trecho(t, termos){ const n = semAc(t); let i = Math.max(0, n.indexOf(termos[0])); const ini = Math.max(0, i - 70), fim = Math.min(t.length, i + 170);
+  let s = (ini ? '…' : '') + t.slice(ini, fim) + (fim < t.length ? '…' : ''); s = s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
+  termos.forEach(q => { if (!q) return; const sn = semAc(s); let out = '', last = 0, k; while ((k = sn.indexOf(q, last)) > -1) { out += s.slice(last, k) + '<mark>' + s.slice(k, k + q.length) + '</mark>'; last = k + q.length; } s = out + s.slice(last); });
+  return s; }
+function buscar(){ const q = semAc($('#bIn').value.trim()); const termos = q.split(/\s+/).filter(Boolean);
+  if (!termos.length) { $('#bList').innerHTML = '<div class="b-vazio">Digite uma palavra: uma instituição, um item, um horário, uma estrutura (ex.: “PCAV”, “Pipoca”, “10h40”, “Cobea”).</div>'; $('#bCnt').textContent = ''; bRes = []; return; }
+  if (!bIdx) indexaBusca();
+  bRes = bIdx.filter(x => termos.every(q => x.n.includes(q))).map(x => ({...x, sc: (x.tit && termos.every(q => semAc(x.tit).includes(q)) ? 3 : 0) + (x.t.length < 140 ? 1 : 0)})).sort((a,b) => b.sc - a.sc).slice(0, 80);
+  bSel = 0; $('#bCnt').textContent = bRes.length ? `${bRes.length}${bRes.length===80?'+':''} resultado(s)` : 'Nenhum resultado';
+  $('#bList').innerHTML = bRes.map((r,i) => `<div class="b-it ${i===0?'sel':''}" data-i="${i}"><small>${r.nome}</small>${r.tit ? `<b>${r.tit.replace(/[&<>]/g,'')}</b>` : ''}<span>${trecho(r.t, termos)}</span></div>`).join('') || '<div class="b-vazio">Nada encontrado. Tente outra palavra ou uma sigla.</div>'; }
+function irBusca(i){ const r = bRes[i]; if (!r) return; fechaBusca();
+  if (r.st !== undefined) return openSt(r.st);
+  if (r.pt) { goto('mapa'); return setTimeout(() => focusPt(r.pt), 350); }
+  if (r.inst) return verInst(r.inst);
+  goto(r.tela); const st = r.el.closest('.st'); if (st && st.id) { openSt(+st.id.slice(2)); }
+  setTimeout(() => { r.el.scrollIntoView({behavior:'smooth', block:'center'}); r.el.classList.add('b-flash'); setTimeout(() => r.el.classList.remove('b-flash'), 2600); }, 200); }
+function abrirBusca(){ $('#buscaOv').classList.add('on'); const i = $('#bIn'); i.focus(); i.select(); buscar(); }
+function fechaBusca(){ $('#buscaOv').classList.remove('on'); }
+$('#bIn').addEventListener('input', buscar);
+$('#bIn').addEventListener('keydown', e => { const its = document.querySelectorAll('.b-it');
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!its.length) return; its[bSel].classList.remove('sel'); bSel = (bSel + (e.key === 'ArrowDown' ? 1 : -1) + its.length) % its.length; its[bSel].classList.add('sel'); its[bSel].scrollIntoView({block:'nearest'}); }
+  else if (e.key === 'Enter') irBusca(bSel); else if (e.key === 'Escape') fechaBusca(); });
+$('#bList').addEventListener('click', e => { const it = e.target.closest('.b-it'); if (it) irBusca(+it.dataset.i); });
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); abrirBusca(); }
+  else if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); abrirBusca(); } });
 
 </script>
 </body>
